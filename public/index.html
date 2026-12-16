@@ -1,0 +1,92 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ENGLISH IN ACTION</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <main class="app-container">
+
+        <header class="app-header">
+            <div class="brand">
+                <span class="brand-icon">E</span>
+                <div>
+                    <h1>ENGLISH IN ACTION</h1>
+                    <p>REAL LIFE. REAL ENGLISH.</p>
+                </div>
+            </div>
+            <span class="version">VERSION 0.2</span>
+        </header>
+
+        <section class="scenario">
+            <div class="scenario-label">YOUR SCENARIO</div>
+            <h2>☕ AT THE CAFÉ</h2>
+            <p>You are in a café in England. I'm your waiter. What would you like?</p>
+        </section>
+
+        <section class="conversation">
+
+            <div class="conversation-title">
+                <h3>YOUR CONVERSATION</h3>
+                <span id="status">Ready</span>
+            </div>
+
+            <div class="message waiter-message">
+                <div class="avatar">W</div>
+                <div class="message-content">
+                    <span class="speaker">WAITER</span>
+                    <p id="welcomeMessage">
+                        Good morning! Welcome to our café. What can I get for you?
+                    </p>
+                </div>
+            </div>
+
+            <div class="message student-message">
+                <div class="avatar">Y</div>
+                <div class="message-content">
+                    <span class="speaker">YOU</span>
+                    <p id="studentMessage">Your words will appear here...</p>
+                </div>
+            </div>
+
+            <div class="message waiter-message" id="replyContainer" hidden>
+                <div class="avatar">W</div>
+                <div class="message-content">
+                    <span class="speaker">WAITER</span>
+                    <p id="waiterReply"></p>
+                </div>
+            </div>
+
+        </section>
+
+        <section class="microphone-area">
+            <p class="instruction">SPEAK IN ENGLISH</p>
+
+            <button id="btnMicrophone" class="microphone-button">
+                🎙
+            </button>
+
+            <p id="microphoneText">Press the microphone and start speaking</p>
+
+            <button id="btnRepeat" class="secondary-button">
+                🔊 Repeat last answer
+            </button>
+
+            <button id="btnNewConversation" class="secondary-button">
+                ↻ New conversation
+            </button>
+        </section>
+
+        <footer>
+            ENGLISH IN ACTION · LEARN BY SPEAKING
+        </footer>
+
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>

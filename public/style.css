@@ -1,0 +1,283 @@
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: linear-gradient(135deg, #101c35, #1d3557);
+    color: #243047;
+    min-height: 100vh;
+    padding: 25px;
+}
+
+.app-container {
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+    background: #ffffff;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 15px 45px rgba(0,0,0,0.25);
+}
+
+.app-header {
+    background: #ffffff;
+    padding: 25px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #e8edf3;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.brand-icon {
+    width: 48px;
+    height: 48px;
+    background: #e94b35;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 13px;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.brand h1 {
+    font-size: 20px;
+    letter-spacing: 1px;
+    color: #172b4d;
+}
+
+.brand p {
+    font-size: 11px;
+    color: #e94b35;
+    letter-spacing: 2px;
+    margin-top: 5px;
+    font-weight: bold;
+}
+
+.version {
+    font-size: 11px;
+    color: #738096;
+    font-weight: bold;
+}
+
+.scenario {
+    margin: 25px;
+    padding: 28px;
+    border-radius: 16px;
+    background: linear-gradient(120deg, #eaf3ff, #f3f7fc);
+    border-left: 5px solid #e94b35;
+}
+
+.scenario-label {
+    color: #e94b35;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+.scenario h2 {
+    color: #172b4d;
+    font-size: 25px;
+    margin-bottom: 10px;
+}
+
+.scenario p {
+    color: #58677d;
+    line-height: 1.5;
+}
+
+.conversation {
+    margin: 25px;
+    padding: 22px;
+    background: #f8fafc;
+    border: 1px solid #e8edf3;
+    border-radius: 16px;
+}
+
+.conversation-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+}
+
+.conversation-title h3 {
+    font-size: 13px;
+    letter-spacing: 1px;
+    color: #172b4d;
+}
+
+#status {
+    font-size: 12px;
+    color: #16865c;
+    font-weight: bold;
+}
+
+.message {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.message:last-child {
+    margin-bottom: 0;
+}
+
+.avatar {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    color: white;
+}
+
+.waiter-message .avatar {
+    background: #e94b35;
+}
+
+.student-message .avatar {
+    background: #315a91;
+}
+
+.message-content {
+    background: white;
+    border: 1px solid #e8edf3;
+    border-radius: 12px;
+    padding: 13px 16px;
+    flex: 1;
+}
+
+.student-message .message-content {
+    background: #edf4ff;
+}
+
+.speaker {
+    font-size: 10px;
+    font-weight: bold;
+    color: #e94b35;
+    letter-spacing: 1px;
+}
+
+.student-message .speaker {
+    color: #315a91;
+}
+
+.message-content p {
+    margin-top: 7px;
+    line-height: 1.5;
+    color: #34445c;
+}
+
+.microphone-area {
+    text-align: center;
+    padding: 10px 25px 35px;
+}
+
+.instruction {
+    font-size: 12px;
+    font-weight: bold;
+    color: #738096;
+    letter-spacing: 2px;
+    margin-bottom: 18px;
+}
+
+.microphone-button {
+    width: 85px;
+    height: 85px;
+    border-radius: 50%;
+    border: none;
+    background: #e94b35;
+    color: white;
+    font-size: 32px;
+    cursor: pointer;
+    box-shadow: 0 7px 20px rgba(233,75,53,0.3);
+    transition: 0.2s;
+}
+
+.microphone-button:hover {
+    transform: scale(1.06);
+}
+
+.microphone-button.listening {
+    background: #16865c;
+    animation: pulse 1.2s infinite;
+}
+
+@keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(22,134,92,0.4); }
+    70% { box-shadow: 0 0 0 18px rgba(22,134,92,0); }
+    100% { box-shadow: 0 0 0 0 rgba(22,134,92,0); }
+}
+
+#microphoneText {
+    margin: 16px 0;
+    font-size: 13px;
+    color: #738096;
+}
+
+.secondary-button {
+    border: 1px solid #dce3ed;
+    background: white;
+    color: #315a91;
+    padding: 10px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin: 5px;
+    font-size: 12px;
+}
+
+.secondary-button:hover {
+    background: #edf4ff;
+}
+
+footer {
+    padding: 17px;
+    text-align: center;
+    background: #f8fafc;
+    color: #8793a5;
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+@media (max-width: 550px) {
+    body {
+        padding: 10px;
+    }
+
+    .app-header {
+        padding: 18px;
+    }
+
+    .brand h1 {
+        font-size: 16px;
+    }
+
+    .version {
+        font-size: 9px;
+    }
+
+    .scenario, .conversation {
+        margin: 15px;
+        padding: 18px;
+    }
+}

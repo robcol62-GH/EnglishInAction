@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#153a52">
+  <title>English in Action – At the Café</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-mark">E<span>i</span>A</div>
+    <div>
+      <div class="brand-name">ENGLISH IN ACTION</div>
+      <div class="brand-tagline">REAL LIFE. REAL ENGLISH.</div>
+    </div>
+    <div class="version">VERSION 0.1</div>
+  </header>
+
+  <main class="page">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">YOUR ENGLISH SCENARIO</p>
+        <h1>At the Café <span>☕</span></h1>
+        <p>You are the customer. I am the waiter. Let's have a conversation in English.</p>
+      </div>
+      <div class="cafe-illustration" aria-hidden="true">
+        <div class="awning"></div>
+        <div class="window"><span>CAFÉ</span><i>☕</i></div>
+        <div class="counter"></div>
+      </div>
+    </section>
+
+    <section class="conversation-card" aria-label="Conversation">
+      <div class="card-heading">
+        <div>
+          <p class="eyebrow">LIVE CONVERSATION</p>
+          <h2>Your table is ready</h2>
+        </div>
+        <span class="live-pill"><i></i> PRACTICE</span>
+      </div>
+
+      <div id="conversation" class="conversation" aria-live="polite">
+        <article class="message assistant">
+          <div class="avatar">W</div>
+          <div class="bubble-wrap">
+            <div class="speaker">WAITER</div>
+            <div class="bubble">Good morning! Welcome to our café. What would you like?</div>
+          </div>
+        </article>
+      </div>
+
+      <div class="input-panel">
+        <div class="recognition-status" id="status">Ready when you are.</div>
+        <div class="controls">
+          <button id="micButton" class="mic-button" type="button">
+            <span class="mic-icon">🎙</span>
+            <span id="micLabel">TALK TO THE WAITER</span>
+          </button>
+          <button id="repeatButton" class="secondary-button" type="button" title="Repeat the waiter's last sentence">↻ Repeat</button>
+        </div>
+        <div class="transcript-box">
+          <span class="transcript-label">WHAT THE SYSTEM HEARD</span>
+          <p id="transcript">Your words will appear here…</p>
+        </div>
+        <p class="privacy-note">This prototype does not save a conversation history. Microphone recognition depends on your browser and its speech service.</p>
+      </div>
+    </section>
+
+    <section class="teacher-note">
+      <span class="note-icon">✦</span>
+      <p><strong>For the teacher:</strong> the waiter responds to the words recognised by the speech engine. It does not correct the student's pronunciation or silently rewrite the transcript.</p>
+    </section>
+  </main>
+
+  <footer>ENGLISH IN ACTION <span>·</span> Listen. Speak. Interact.</footer>
+  <script src="app.js"></script>
+</body>
+</html>
