@@ -35,30 +35,18 @@
                 <span id="status">Ready</span>
             </div>
 
-            <div class="message waiter-message">
-                <div class="avatar">W</div>
-                <div class="message-content">
-                    <span class="speaker">WAITER</span>
-                    <p id="welcomeMessage">
-                        Good morning! Welcome to our café. What can I get for you?
-                    </p>
-                </div>
-            </div>
+            <div id="conversationMessages">
 
-            <div class="message student-message">
-                <div class="avatar">Y</div>
-                <div class="message-content">
-                    <span class="speaker">YOU</span>
-                    <p id="studentMessage">Your words will appear here...</p>
+                <div class="message waiter-message">
+                    <div class="avatar">W</div>
+                    <div class="message-content">
+                        <span class="speaker">WAITER</span>
+                        <p>
+                            Good morning! Welcome to our café. What can I get for you?
+                        </p>
+                    </div>
                 </div>
-            </div>
 
-            <div class="message waiter-message" id="replyContainer" hidden>
-                <div class="avatar">W</div>
-                <div class="message-content">
-                    <span class="speaker">WAITER</span>
-                    <p id="waiterReply"></p>
-                </div>
             </div>
 
         </section>
@@ -70,7 +58,7 @@
                 🎙
             </button>
 
-            <p id="microphoneText">Press the microphone and start speaking</p>
+            <p id="microphoneText">READY – Press to start speaking</p>
 
             <button id="btnRepeat" class="secondary-button">
                 🔊 Repeat last answer

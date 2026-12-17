@@ -2,22 +2,21 @@
 const btnMicrophone = document.getElementById("btnMicrophone");
 const btnRepeat = document.getElementById("btnRepeat");
 const btnNewConversation = document.getElementById("btnNewConversation");
-
-const studentMessage = document.getElementById("studentMessage");
-const waiterReply = document.getElementById("waiterReply");
-const replyContainer = document.getElementById("replyContainer");
-
+const conversationMessages = document.getElementById("conversationMessages");
 const statusText = document.getElementById("status");
 const microphoneText = document.getElementById("microphoneText");
 
 let conversationHistory = [];
+let waiterHistory = [];
 let lastReply = "";
+let currentSpeaker = "waiter";
 
-const SpeechRecognition =
-    window.SpeechRecognition || window.webkitSpeechRecognition;
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
 let recognition = null;
 let isListening = false;
+let isProcessing = false;
+let turnSent = false;
 
 // CONFIGURAZIONE RICONOSCIMENTO VOCALE
 if (SpeechRecognition) {
@@ -34,10 +33,7 @@ btnMicrophone.addEventListener("click", () => {
         return;
     }
 
-    if (isListening) {
-        recognition.stop();
-        return;
-    }
+    if (isListening || isProcessing) return;
 
     try {
         recognition.start();
@@ -47,24 +43,64 @@ btnMicrophone.addEventListener("click", () => {
 });
 
 // QUANDO IL MICROFONO SI ATTIVA
+let accumulatedTranscript = "";
+let manualStopRequested = false;
+
+// Pulsante START / STOP
+btnMicrophone.addEventListener("click", () => {
+
+    if (!recognition) {
+        alert("Speech recognition is not supported. Please use Google Chrome.");
+        return;
+    }
+
+    if (isProcessing) return;
+
+    if (isListening) {
+        manualStopRequested = true;
+        statusText.textContent = "Finishing...";
+        microphoneText.textContent = "Processing your words...";
+        recognition.stop();
+        return;
+    }
+
+    try {
+        manualStopRequested = false;
+        accumulatedTranscript = "";
+        recognition.start();
+    } catch (error) {
+        console.error("Microphone error:", error);
+    }
+});
+
 if (recognition) {
+
+    recognition.continuous = true;
+    recognition.interimResults = true;
+
     recognition.onstart = () => {
         isListening = true;
+        turnSent = false;
+
         btnMicrophone.classList.add("listening");
-        statusText.textContent = "Listening...";
-        microphoneText.textContent = "I'm listening. Speak in English!";
-    };
+        btnMicrophone.textContent = "■";
+        microphoneText.textContent = "LISTENING – PRESS TO STOP";
+        statusText.textContent = "Listening...";    };
 
-    // QUANDO VIENE RICONOSCIUTA LA VOCE
-    recognition.onresult = async (event) => {
-        const transcript = event.results[0][0].transcript.trim();
+    recognition.onresult = (event) => {
 
-        studentMessage.textContent = transcript;
-        statusText.textContent = "Thinking...";
-        microphoneText.textContent = "The waiter is preparing an answer...";
-        replyContainer.hidden = true;
+        let interimTranscript = "";
 
-        await sendToGemini(transcript);
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+
+            const text = event.results[i][0].transcript;
+
+            if (event.results[i].isFinal) {
+                accumulatedTranscript += text + " ";
+            } else {
+                interimTranscript += text;
+            }
+        }
     };
 
     recognition.onerror = (event) => {
@@ -73,19 +109,90 @@ if (recognition) {
         microphoneText.textContent = "Please try again.";
     };
 
-    recognition.onend = () => {
+    recognition.onend = async () => {
+
         isListening = false;
         btnMicrophone.classList.remove("listening");
+        btnMicrophone.textContent = "🎙";
+        
+        if (!manualStopRequested) {
+            statusText.textContent = "Microphone paused";
+            microphoneText.textContent = "Press START to continue speaking.";
+            return;
+        }
 
-        if (statusText.textContent === "Listening...") {
+        manualStopRequested = false;
+
+        const transcript = accumulatedTranscript.trim();
+
+        if (!transcript || turnSent) {
             statusText.textContent = "Ready";
-            microphoneText.textContent = "Press the microphone and start speaking";
+            microphoneText.textContent = "No speech detected. Press START to try again.";
+            return;
+        }
+
+        turnSent = true;
+        addMessage("YOU", transcript);
+        isProcessing = true;
+        btnMicrophone.disabled = true;
+
+        statusText.textContent = "THINKING...";
+        microphoneText.textContent = "The interlocutor is preparing an answer...";
+        btnMicrophone.textContent = "…";
+
+        try {
+            await sendToGroq(transcript);
+        } finally {
+            isProcessing = false;
+            btnMicrophone.disabled = false;
+            btnMicrophone.textContent = "🎙";
+            statusText.textContent = "Ready";
+            microphoneText.textContent = "READY – Press to start speaking";
+            accumulatedTranscript = "";
         }
     };
 }
+function addMessage(speaker, text) {
 
-// INVIO DEL MESSAGGIO A GEMINI
-async function sendToGemini(transcript) {
+    const isStudent = speaker === "YOU";
+    const isManager = speaker === "MANAGER";
+
+    const message = document.createElement("div");
+
+    message.className = isStudent
+        ? "message student-message"
+        : "message waiter-message";
+
+    const avatar = document.createElement("div");
+    avatar.className = "avatar";
+    avatar.textContent = isStudent ? "Y" : isManager ? "M" : "W";
+
+    const content = document.createElement("div");
+    content.className = "message-content";
+
+    const label = document.createElement("span");
+    label.className = "speaker";
+    label.textContent = speaker;
+
+    const paragraph = document.createElement("p");
+    paragraph.textContent = text;
+
+    content.appendChild(label);
+    content.appendChild(paragraph);
+
+    message.appendChild(avatar);
+    message.appendChild(content);
+
+    conversationMessages.appendChild(message);
+    message.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+
+// INVIO DEL MESSAGGIO A GROQ
+async function sendToGroq(transcript) {
+
+    const previousHistory = [...conversationHistory];
+
     conversationHistory.push({
         role: "user",
         parts: [{ text: transcript }]
@@ -98,7 +205,8 @@ async function sendToGemini(transcript) {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                messages: conversationHistory
+                messages: conversationHistory,
+                speaker: currentSpeaker
             })
         });
 
@@ -115,38 +223,217 @@ async function sendToGemini(transcript) {
             parts: [{ text: lastReply }]
         });
 
-        waiterReply.textContent = lastReply;
-        replyContainer.hidden = false;
-
+        addMessage(currentSpeaker === "manager" ? "MANAGER" : "WAITER", lastReply);
         statusText.textContent = "Ready";
-        microphoneText.textContent = "Press the microphone to continue";
 
-        speak(lastReply);
+        // PASSAGGIO DAL WAITER AL MANAGER
+        if (data.action === "call_manager" && currentSpeaker === "waiter") {
+
+            microphoneText.textContent = "The waiter is calling the manager...";
+
+            await speakAndWait(lastReply);
+            waiterHistory = [...conversationHistory];
+
+            await introduceManager();
+
+        // RITORNO DAL MANAGER AL WAITER
+        } else if (data.action === "return_waiter" && currentSpeaker === "manager") {
+
+            microphoneText.textContent = "The manager is calling the waiter...";
+
+            await speakAndWait(lastReply);
+
+            currentSpeaker = "waiter";
+            conversationHistory = [...waiterHistory];
+
+            await introduceWaiter();
+
+        } else {
+
+            microphoneText.textContent =
+                currentSpeaker === "waiter"
+                    ? "The waiter is ready. Press the microphone to continue."
+                    : "The manager is ready. Press the microphone to continue.";
+
+            speak(lastReply);
+        }
 
     } catch (error) {
         console.error("Conversation error:", error);
 
+        conversationHistory = previousHistory;
+
         statusText.textContent = "Connection error";
         microphoneText.textContent = "Please try again.";
 
-        alert("Sorry! I cannot connect to the waiter right now.");
+        alert("Sorry! I cannot connect right now.");
     }
 }
 
-// VOCE DEL BARISTA
-function speak(text) {
-    if (!("speechSynthesis" in window)) {
-        return;
+// PRESENTAZIONE DEL DIRETTORE
+async function introduceManager() {
+
+    currentSpeaker = "manager";
+    waiterHistory = [...conversationHistory];
+
+    // Cronologia autonoma: il direttore non conosce
+    // i dettagli della conversazione con il cameriere.
+    conversationHistory = [{
+        role: "user",
+        parts: [{
+            text: "A customer has asked to speak with you. Please greet them and ask how you can help."
+        }]
+    }];
+
+    statusText.textContent = "The manager is here...";
+    microphoneText.textContent = "The manager is arriving...";
+
+    try {
+        const response = await fetch("/api/chat", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                messages: conversationHistory,
+                speaker: "manager"
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Server error");
+        }
+
+        lastReply = data.reply;
+
+        conversationHistory.push({
+            role: "model",
+            parts: [{ text: lastReply }]
+        });
+
+        addMessage("MANAGER", lastReply);
+        statusText.textContent = "Ready";
+        microphoneText.textContent = "The manager is ready to help you.";
+
+        speak(lastReply);
+
+    } catch (error) {
+        console.error("Manager introduction error:", error);
+
+        statusText.textContent = "Connection error";
+        microphoneText.textContent = "The manager could not be reached. Please try again.";
     }
+}
+
+
+// RITORNO DEL WAITER
+async function introduceWaiter() {
+
+    currentSpeaker = "waiter";
+    conversationHistory = [...waiterHistory];
+
+    conversationHistory.push({
+        role: "user",
+        parts: [{
+            text: "The manager is returning the customer to you. Welcome the customer back briefly and continue helping them, remembering your previous conversation."
+        }]
+    });
+
+    statusText.textContent = "The waiter is back...";
+    microphoneText.textContent = "The waiter is returning...";
+
+    try {
+        const response = await fetch("/api/chat", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                messages: conversationHistory,
+                speaker: "waiter"
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Server error");
+        }
+
+        lastReply = data.reply;
+
+        conversationHistory.push({
+            role: "model",
+            parts: [{ text: lastReply }]
+        });
+
+        waiterHistory = [...conversationHistory];
+
+        addMessage("WAITER", lastReply);
+
+        statusText.textContent = "Ready";
+        microphoneText.textContent = "The waiter is ready to help you.";
+
+        speak(lastReply);
+
+    } catch (error) {
+        console.error("Waiter introduction error:", error);
+
+        statusText.textContent = "Connection error";
+        microphoneText.textContent = "The waiter could not return. Please try again.";
+    }
+}
+
+ // SELEZIONE DELLA VOCE
+function getSpeakerVoice() {
+    const voices = window.speechSynthesis.getVoices();
+
+    const voiceName = currentSpeaker === "manager"
+        ? "Google UK English Female"
+        : "Google UK English Male";
+
+    return voices.find(voice => voice.name === voiceName)
+        || voices.find(voice => voice.lang === "en-GB");
+}
+
+// SINTESI VOCALE
+function speak(text) {
+    if (!("speechSynthesis" in window)) return;
 
     window.speechSynthesis.cancel();
 
     const utterance = new SpeechSynthesisUtterance(text);
+    utterance.voice = getSpeakerVoice();
     utterance.lang = "en-GB";
     utterance.rate = 0.9;
     utterance.pitch = 1;
 
     window.speechSynthesis.speak(utterance);
+}
+
+// SINTESI VOCALE CON ATTESA DELLA FINE
+function speakAndWait(text) {
+    return new Promise((resolve) => {
+        if (!("speechSynthesis" in window)) {
+            resolve();
+            return;
+        }
+
+        window.speechSynthesis.cancel();
+
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.voice = getSpeakerVoice();
+        utterance.lang = "en-GB";
+        utterance.rate = 0.9;
+        utterance.pitch = 1;
+
+        utterance.onend = resolve;
+        utterance.onerror = resolve;
+
+        window.speechSynthesis.speak(utterance);
+    });
 }
 
 // RIPETI ULTIMA RISPOSTA
@@ -158,15 +445,20 @@ btnRepeat.addEventListener("click", () => {
 
 // NUOVA CONVERSAZIONE
 btnNewConversation.addEventListener("click", () => {
+
+    window.speechSynthesis.cancel();
+
     conversationHistory = [];
+    waiterHistory = [];
     lastReply = "";
-
-    studentMessage.textContent = "Your words will appear here...";
-    waiterReply.textContent = "";
-    replyContainer.hidden = true;
-
+    currentSpeaker = "waiter";
+    accumulatedTranscript = "";
+    manualStopRequested = false;
+    turnSent = false;    
+    conversationMessages.innerHTML = "";
+    addMessage("WAITER", "Good morning! Welcome to our café. What can I get for you?");
     statusText.textContent = "Ready";
     microphoneText.textContent = "Press the microphone and start speaking";
 
-    window.speechSynthesis.cancel();
+    btnMicrophone.disabled = false;
 });
